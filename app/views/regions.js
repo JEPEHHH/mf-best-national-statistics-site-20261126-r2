@@ -1,37 +1,39 @@
 import { provinces, islandGroups } from '../data/regions.js';
-import { ranked, donut } from '../charts.js';
+import { ranked, donut, palette } from '../charts.js';
 
 const COLS = [
   { key: 'name', label: 'Province', type: 'text' },
   { key: 'island', label: 'Island group', type: 'text' },
   { key: 'population', label: 'People (juta)', type: 'num' },
   { key: 'hdi', label: 'HDI', type: 'num' },
-  { key: 'grdp', label: 'GRDP / capita', type: 'num' }
+  { key: 'grdp', label: 'GRDP / capita (USD k)', type: 'num' }
 ];
+
+const RING = ['#99ffbe', '#ffc46b', '#79e6ff', '#c9a0ff', '#ff9576'];
 
 export function renderRegions(el) {
   el.innerHTML = `
     <div class="wrap page-title">
       <div class="eyebrow">Regions · 2024 snapshot</div>
       <h1>Provinces side by side</h1>
-      <p>Fifteen provinces, four measures. Type a name, filter by island group, then click a column heading to sort. The bars and the table always show the same selection.</p>
+      <p class="intro">Fifteen provinces, four measures. Type a name, filter by island group, then click a column heading to sort. The bars and the table always show the same selection.</p>
     </div>
     <div class="wrap">
       <div class="grid-2-wide">
-        <section class="section" style="padding-top:8px">
+        <section class="section" style="padding-top:10px">
           <div class="panel">
-            <h3>Population by island group</h3><p class="sub">Share of national population, percent</p>
-            <div style="display:flex;gap:22px;align-items:center;justify-content:center;padding:6px 0 14px">
-              ${donut(islandGroups.map(g => ({ label: g.name, value: g.share, color: g.color })), { center: '281 jt', centerLabel: 'population' })}
-              <div class="legend" style="flex-direction:column;gap:7px">${islandGroups.map(g => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${g.color};margin-right:7px"></i>${g.name} · ${g.share}%</span>`).join('')}</div>
+            <h3>Population by island group</h3><p class="sub">Share of national population, percent, 2024</p>
+            <div class="donut-row">
+              ${donut(islandGroups.map((g, i) => ({ label: g.name, value: g.share, color: RING[i] })), { label: 'Population share by island group', center: '281.2', centerLabel: 'million people' })}
+              <div class="legend vertical">${islandGroups.map((g, i) => `<span><i style="background:${RING[i]}"></i>${g.name} <b class="pct">${g.share}%</b></span>`).join('')}</div>
             </div>
             <p class="note">BPS provincial estimates, 2024. Shares rounded; groups are a reading aid, not an official classification.</p>
           </div>
         </section>
-        <section class="section" style="padding-top:8px">
-          <div class="panel"><h3>Human development index</h3><p class="sub">Five highest HDI scores in this selection</p><div id="regionRank"></div></div>
+        <section class="section" style="padding-top:10px">
+          <div class="panel"><h3>Human development index</h3><p class="sub">Five highest HDI scores in this selection, 0–100 scale</p><div id="regionRank"></div><p class="note">Provincial HDI, latest published scores.</p></div>
         </section>
-      </section>
+      </div>
       <section class="section">
         <div class="section-head"><div><div class="kicker">Explore the table</div><h2>Compare the provinces</h2></div>
           <p>Click any heading to sort, click again to reverse. The search and island filter apply to both the table and the chart.</p></div>
@@ -47,7 +49,7 @@ export function renderRegions(el) {
           <tbody id="provRows"></tbody>
         </table></div>
       </section>
-      <p class="note" style="padding:20px 0 0">Sources and years: <a href="#/sources">see the Sources page</a>. GRDP per capita is in USD thousand.</p>
+      <p class="note" style="padding:24px 0 8px">Sources and years: <a href="#/sources">see the Sources page</a>. GRDP per capita is in USD thousand.</p>
     </div>`;
 
   let sortKey = 'population', sortDir = -1;
@@ -74,7 +76,7 @@ export function renderRegions(el) {
       <td class="num">${p.population.toFixed(1)}</td><td class="num">${p.hdi.toFixed(1)}</td><td class="num">${p.grdp.toFixed(1)}</td>
     </tr>`).join('') || '<tr><td colspan="5" class="note">No province matches that filter.</td></tr>';
     const top = [...list].sort((a, b) => b.hdi - a.hdi).slice(0, 5);
-    rankHost.innerHTML = top.length ? ranked(top.map(p => ({ label: p.name, value: p.hdi, display: p.hdi.toFixed(1) })), { width: 460, labelW: 140, color: '#1f7a6d' }) : '<p class="note">Nothing to rank.</p>';
+    rankHost.innerHTML = top.length ? ranked(top.map(p => ({ label: p.name, value: p.hdi, display: p.hdi.toFixed(1) })), { width: 470, labelW: 150, color: palette.phosMid, label: 'Five highest HDI scores in the selection' }) : '<p class="note">Nothing to rank.</p>';
     count.textContent = list.length + ' of ' + provinces.length + ' provinces';
     headers.forEach(h => h.classList.toggle('sorted', h.dataset.key === sortKey));
   }
