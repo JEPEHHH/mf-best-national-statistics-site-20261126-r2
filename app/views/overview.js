@@ -8,7 +8,7 @@ export function renderOverview(el) {
   el.innerHTML = `
     <section class="hero">
       <div class="wrap hero-grid">
-        <div>
+        <div class="hero-copy">
           <div class="eyebrow">A reading room for public figures</div>
           <h1>Indonesia, in numbers<br>and in context.</h1>
           <p class="lede">Population, the economy, provinces, schools and health — one place, with a source and a year beside every figure.</p>
