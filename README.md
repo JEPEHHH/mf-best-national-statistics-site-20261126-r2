@@ -64,6 +64,10 @@ output directory and writes `dossier.json` with the kit's dossier builder.
     screenshots/          real browser renders of this site
     vendor/               the kit's unchanged dossier library
 
+## Submission note
+
+Bundled for the final round of `best-national-statistics-site-20261126-0539` (owner claim in `.makefun/owner.json`).
+
 ## License
 
 MIT — see LICENSE.
