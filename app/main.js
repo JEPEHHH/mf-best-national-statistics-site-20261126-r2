@@ -51,3 +51,11 @@ menuBtn.addEventListener('click', () => {
 });
 window.addEventListener('hashchange', route);
 route();
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.focus();
+  }
+});
